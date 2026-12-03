@@ -110,6 +110,7 @@ button { font: inherit; cursor: pointer; }
 .etq span { font-size: 0.78rem; border-radius: 4px; padding: 1px 7px; background: var(--papel); color: var(--tinta-2); border: 1px solid var(--linha); }
 .etq .me { color: var(--verde); background: var(--verde-claro); border-color: transparent; font-weight: 700; }
 .etq .mei { color: var(--ouro); background: var(--ouro-fundo); border-color: transparent; font-weight: 700; }
+.etq .dist { color: #fff; background: var(--verde); border-color: transparent; font-weight: 700; }
 .lado-ficha { text-align: right; display: grid; gap: 4px; align-content: start; }
 .valor { font: 600 1.12rem var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; } .valor small { display: block; font: 400 0.75rem var(--f-texto); color: var(--tinta-2); }
 .prazo { justify-self: end; font: 600 0.85rem var(--f-num); border-radius: 4px; padding: 2px 8px; background: var(--papel); color: var(--tinta-2); white-space: nowrap; }
@@ -236,6 +237,7 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
           <div class="campo"><span class="rot">Plataforma</span><div class="chips" id="f-plat"></div></div>
           <div class="campo"><span class="rot">Outros</span>
             <label class="check"><input type="checkbox" id="f-me"> Só exclusivas ME/EPP</label>
+            <label class="check"><input type="checkbox" id="f-dist"> Só as com custo de distribuidor</label>
             <label class="check"><input type="checkbox" id="f-cot"> Só as que têm custo</label>
             <label class="check"><input type="checkbox" id="f-passa"> Só as que passam na regra</label>
           </div>
@@ -385,7 +387,7 @@ function filtros() {
   const q = semAcento($("f-busca").value.trim()), km = +$("f-km").value;
   const tri = marcados("f-tri"), porte = marcados("f-porte"), mod = marcados("f-mod"), reg = marcados("f-reg"), seg = marcados("f-seg"), plat = marcados("f-plat");
   const vmin = $("f-vmin").value ? +$("f-vmin").value * 100 : null, vmax = $("f-vmax").value ? +$("f-vmax").value * 100 : null;
-  const me = $("f-me").checked, cot = $("f-cot").checked, passa = $("f-passa").checked, st = $("f-st").value;
+  const me = $("f-me").checked, dist = $("f-dist").checked, cot = $("f-cot").checked, passa = $("f-passa").checked, st = $("f-st").value;
   MARGEM = Math.max(0, Math.min(0.9, ($("f-mg").value === "" ? 20 : +$("f-mg").value) / 100)); LUCRO_MIN = $("f-luc").value === "" ? 300 : +$("f-luc").value;
   return (o) => {
     if (q && !q.split(/\s+/).every((p) => o._txt.includes(p))) return false;
@@ -394,6 +396,7 @@ function filtros() {
     if (vmin != null && (o.valor == null || o.valor < vmin)) return false;
     if (vmax != null && (o.valor == null || o.valor > vmax)) return false;
     if (me && !/Exclusiva/.test(o.me || "")) return false;
+    if (dist && !temDist(o)) return false;
     if (cot && !conta(o).com) return false;
     if (passa && !conta(o).passa) return false;
     if (st) { const s = reg(o).status || ""; if (st === "-" ? s : s !== st) return false; }
@@ -437,10 +440,13 @@ function linhaItem(o, i) {
   const susp = mg != null && mg > 0.5 && !c.manual ? `<small class="aut">⚠ margem alta: confira embalagem e unidade</small>` : "";
   return `<tr>${base}<td class="n">${custo}</td><td class="n">${frete}</td><td>${url} ${link}${origem}</td><td class="n">${tem ? din(pm) : "—"}</td><td class="n ${cls}">${mg == null ? "—" : pct(mg)}${susp}</td><td class="n ${lu != null && lu < 0 ? "ruim" : ""}">${tem ? din(lu) : "—"}</td></tr>`;
 }
+/* custo de distribuidor (Tambasa etc.) ou digitado: no portal vem de o.cot.firme / banco; no site aberto, só a flag o.dist (sem valores) */
+function temDist(o) { const e = (reg(o).itens || {}); return !!(o.dist || (o.cot && o.cot.firme) || Object.values(e).some((i) => i && i.custo != null && i.custo !== "")); }
 function ficha(o) {
   const [ptxt, pcls] = prazoTxt(o);
   const tags = [`<span>${esc(o.mod)}${o.mod === "Dispensa" && /Sem/i.test(o.disputa) ? " sem disputa" : ""}</span>`, `<span>${esc(o.plataforma)}</span>`, `<span>${esc(o.seg)}</span>`];
   if (o.porte === "mei") tags.unshift(`<span class="mei">Cabe no GovBid</span>`);
+  if (temDist(o)) tags.unshift(`<span class="dist">Custo de distribuidor</span>`);
   if (/Exclusiva/.test(o.me || "")) tags.push(`<span class="me">${esc(o.me)}</span>`);
   if (o.julg) tags.push(`<span>${esc(o.julg)}</span>`);
   if (o.srp) tags.push(`<span>Registro de preços</span>`);
@@ -540,7 +546,7 @@ function montarOferta() {
 }
 function aba(id) { ["lic", "of", "reg"].forEach((k) => { $("a-" + k).setAttribute("aria-selected", k === id); $("p-" + k).hidden = k !== id; }); }
 
-const IDS = ["f-busca", "f-km", "f-vmin", "f-vmax", "f-me", "f-cot", "f-passa", "f-st", "f-mg", "f-luc", "f-ordem"];
+const IDS = ["f-busca", "f-km", "f-vmin", "f-vmax", "f-me", "f-dist", "f-cot", "f-passa", "f-st", "f-mg", "f-luc", "f-ordem"];
 function salvar() { try { localStorage.setItem("radar-sp-filtros", JSON.stringify(Object.fromEntries(IDS.map((id) => [id, $(id).type === "checkbox" ? $(id).checked : $(id).value])))); } catch (e) {} }
 function restaurar() { try { const s = JSON.parse(localStorage.getItem("radar-sp-filtros") || "{}"); IDS.forEach((id) => { if (id in s) { if ($(id).type === "checkbox") $(id).checked = s[id]; else $(id).value = s[id]; } }); } catch (e) {} }
 
@@ -554,7 +560,7 @@ $("v-mapa").addEventListener("click", () => trocarVista("mapa"));
 $("cidade-x").addEventListener("click", () => { cidadeSel = null; aplicar(); });
 ["lic", "of", "reg"].forEach((k) => $("a-" + k).addEventListener("click", () => aba(k)));
 $("limpar").addEventListener("click", () => {
-  ["f-busca", "f-vmin", "f-vmax"].forEach((id) => { $(id).value = ""; }); $("f-km").value = 700; $("f-me").checked = false; $("f-cot").checked = false; $("f-passa").checked = false; $("f-st").value = ""; $("f-mg").value = 20; $("f-luc").value = 300;
+  ["f-busca", "f-vmin", "f-vmax"].forEach((id) => { $(id).value = ""; }); $("f-km").value = 700; $("f-me").checked = false; $("f-dist").checked = false; $("f-cot").checked = false; $("f-passa").checked = false; $("f-st").value = ""; $("f-mg").value = 20; $("f-luc").value = 300;
   document.querySelectorAll(".chips input").forEach((i) => { i.checked = true; }); document.querySelectorAll("#f-tri input[value='fora']").forEach((i) => { i.checked = false; });
   cidadeSel = null; aplicar();
 });
