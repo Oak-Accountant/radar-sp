@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="robots" content="noindex, nofollow">
 <title>Radar SP</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -50,7 +51,7 @@ h1 em { font-style: normal; color: var(--ouro); }
 .abas { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--linha); }
 .abas button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; font: 600 1rem var(--f-texto); color: var(--tinta-2); cursor: pointer; }
 .abas button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--ouro-forte); }
-.placar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.placar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 760px) { .placar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .num { background: var(--ficha); border: 1px solid var(--linha); border-radius: 10px; padding: 10px 14px; min-width: 0; }
 .num span { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-2); }
@@ -163,6 +164,22 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
 .ranking button { width: 100%; display: flex; justify-content: space-between; gap: 8px; background: none; border: 0; border-radius: 4px; padding: 3px 4px; color: var(--tinta); font-size: 0.9rem; text-align: left; }
 .ranking button:hover { background: var(--marinho-claro); } .ranking small { font-family: var(--f-num); color: var(--tinta-2); white-space: nowrap; }
 
+/* custos e margens */
+.gestao { grid-column: 1 / -1; display: grid; gap: 6px; background: var(--papel); border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; }
+.gestao .fin { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; color: var(--tinta-2); }
+.gestao .fin b { color: var(--tinta); font-family: var(--f-num); font-weight: 600; }
+.gestao .passa { color: var(--verde); font-weight: 700; } .gestao .naopassa { color: var(--alerta); font-weight: 700; }
+.gestao .st { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gestao .st select { width: auto; } .gestao .st small { color: var(--tinta-2); }
+.gestao input[type="text"], .tab-itens input.ed { font: inherit; font-size: 0.88rem; color: var(--tinta); background: var(--ficha); border: 1px solid var(--linha); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+.gestao input[type="text"] { flex: 1 1 260px; }
+.tab-itens input.ed { width: 84px; padding: 3px 6px; font-family: var(--f-num); font-size: 0.82rem; text-align: right; }
+.tab-itens input.ed[data-k="url"] { width: 140px; text-align: left; font-family: var(--f-texto); }
+.tab-itens small { display: block; font-size: 0.72rem; color: var(--tinta-2); } .tab-itens small.aut { color: var(--ambar); } .tab-itens small.man { color: var(--verde); }
+.db-st { font-size: 0.8rem; color: var(--tinta-2); }
+.etq .st { background: var(--marinho-claro); color: var(--marinho); border-color: transparent; font-weight: 700; }
+.dica-campo { font-size: 0.75rem; color: var(--tinta-2); }
+
 /* oferta */
 .oferta { display: grid; gap: 22px; }
 .oferta h2 { font: 800 1.6rem/1.1 var(--f-display); margin: 0; }
@@ -219,8 +236,11 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
           <div class="campo"><span class="rot">Plataforma</span><div class="chips" id="f-plat"></div></div>
           <div class="campo"><span class="rot">Outros</span>
             <label class="check"><input type="checkbox" id="f-me"> Só exclusivas ME/EPP</label>
-            <label class="check"><input type="checkbox" id="f-cot"> Só as já cotadas</label>
+            <label class="check"><input type="checkbox" id="f-cot"> Só as que têm custo</label>
+            <label class="check"><input type="checkbox" id="f-passa"> Só as que passam na regra</label>
           </div>
+          <div class="campo"><label for="f-st">Status</label><select id="f-st"><option value="">Todos</option><option value="-">Sem status</option><option>Triagem</option><option>Cotando</option><option>Proposta enviada</option><option>Ganhou</option><option>Perdeu</option><option>Desistiu</option></select></div>
+          <div class="campo"><span class="rot">Regra de entrada</span><div class="par"><input type="number" id="f-mg" value="20" min="0" max="90" step="1" aria-label="Margem mínima em %"><input type="number" id="f-luc" value="300" min="0" step="50" aria-label="Lucro mínimo em R$"></div><span class="dica-campo">margem mínima (%) · lucro mínimo (R$)</span></div>
           <button type="button" class="limpar" id="limpar">Limpar filtros</button>
         </div>
       </details>
@@ -229,10 +249,12 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
           <div class="esq">
             <div class="vistas" role="group" aria-label="Visualização"><button type="button" id="v-lista" aria-pressed="true">Lista</button><button type="button" id="v-mapa" aria-pressed="false">Mapa</button></div>
             <div class="conta" id="conta"></div>
+            <span class="db-st" id="db-st"></span>
+            <button type="button" class="limpar" id="csv">Baixar CSV dos custos</button>
             <span class="cidade-sel" id="cidade-sel" hidden><span id="cidade-nome"></span><button type="button" id="cidade-x" aria-label="Tirar o filtro de cidade">✕</button></span>
           </div>
           <label class="ordem" for="f-ordem">Ordenar por
-            <select id="f-ordem"><option value="pts">Prioridade da triagem</option><option value="prazo">Encerra primeiro</option><option value="perto">Mais perto de Campo Limpo</option><option value="maior">Maior valor</option><option value="menor">Menor valor</option></select>
+            <select id="f-ordem"><option value="pts">Prioridade da triagem</option><option value="prazo">Encerra primeiro</option><option value="perto">Mais perto de Campo Limpo</option><option value="maior">Maior valor</option><option value="menor">Menor valor</option><option value="lucro">Maior lucro no teto</option></select>
           </label>
         </div>
         <div class="lista" id="lista"><div class="vazio">Carregando as licitações…</div></div>
@@ -287,6 +309,7 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
           <li><b>Prioridade</b> (ordem padrão da lista): triagem, distância (até 60 km pesa mais), exclusiva ME/EPP, cabe no MEI e prazo entre 2 e 15 dias.</li>
         </ul>
         <p class="nota-tr">A triagem automática é a primeira peneira. O atestado de capacidade técnica e a forma de julgamento (item ou lote) só aparecem no aviso: são conferidos na triagem manual, antes de cotar.</p>
+        <p class="nota-tr"><b>Custo</b>: a referência automática vem do varejo (Zoom/Buscapé, Kabum, Leroy Merlin), coletada por script com o link da oferta; serve para separar o que vale cotar. O custo, o frete e o link digitados nos itens substituem a referência e ficam salvos para quem abre o painel.</p>
       </div>
     </div>
   </section>
@@ -295,7 +318,7 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
 <script>
 const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const semAcento = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const brl = (c) => c == null ? "sigiloso" : "R$ " + (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const brlCurto = (c) => c >= 100000000 ? "R$ " + (c / 100000000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi" : "R$ " + Math.round(c / 100000).toLocaleString("pt-BR") + " mil";
@@ -305,7 +328,8 @@ const agora = new Date();
 const TRI = [["entra", "Entra"], ["conferir", "Conferir"], ["fora", "Fora"]];
 const PORTE = [["mei", "GovBid (até R$ 100 mil)"], ["cliente", "Cliente (acima)"]];
 const MODS = ["Dispensa", "Pregão eletrônico"];
-let L = [], MAPA = null, BASE = null, cidadeSel = null, vb = null, paths = [], mostrar = 60, MARGEM = 0.2;
+let L = [], MAPA = null, BASE = null, cidadeSel = null, vb = null, paths = [], mostrar = 60, MARGEM = 0.2, LUCRO_MIN = 300;
+let DB = null, ED = {}, EU = "", POR_ID = new Map(), ABERTO = new Map(), ultimaLista = [], pendente = false;
 
 /* oferta escalonada: preços sugeridos (editar aqui) */
 const PLANOS = [
@@ -339,7 +363,7 @@ async function carregar() {
     $("coleta").textContent = "PNCP, busca de " + g.toLocaleDateString("pt-BR") + " às " + g.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     $("nota-fonte").textContent = "Fonte: Portal Nacional de Contratações Públicas (PNCP), consulta de contratações com proposta aberta em SP (dispensas e pregões eletrônicos) feita em " + g.toLocaleDateString("pt-BR") + ". Itens, preços máximos, benefício ME/EPP e documentos vêm da API do PNCP; os documentos abrem direto no PNCP. Distâncias em linha reta a partir de Campo Limpo Paulista; a estrada é maior. A triagem automática é uma primeira peneira: antes de cotar, leia o aviso (atestado, item ou lote, prazo de entrega e amostra).";
     (d.regras || []).forEach((r) => { $("regras").insertAdjacentHTML("beforeend", `<li>${esc(r)}</li>`); });
-    preencher(); montarMapa(); restaurar(); aplicar(); montarOferta();
+    POR_ID = new Map(L.map((o) => [o.id, o])); preencher(); montarMapa(); restaurar(); aplicar(); montarOferta(); ligarDb();
   } catch (e) { $("lista").innerHTML = `<div class="vazio">Não deu para carregar os dados (${esc(e.message)}). Recarregue a página.</div>`; }
 }
 function contar(campo) { const c = {}; L.forEach((o) => { c[o[campo]] = (c[o[campo]] || 0) + 1; }); return c; }
@@ -361,7 +385,8 @@ function filtros() {
   const q = semAcento($("f-busca").value.trim()), km = +$("f-km").value;
   const tri = marcados("f-tri"), porte = marcados("f-porte"), mod = marcados("f-mod"), reg = marcados("f-reg"), seg = marcados("f-seg"), plat = marcados("f-plat");
   const vmin = $("f-vmin").value ? +$("f-vmin").value * 100 : null, vmax = $("f-vmax").value ? +$("f-vmax").value * 100 : null;
-  const me = $("f-me").checked, cot = $("f-cot").checked;
+  const me = $("f-me").checked, cot = $("f-cot").checked, passa = $("f-passa").checked, st = $("f-st").value;
+  MARGEM = Math.max(0, Math.min(0.9, ($("f-mg").value === "" ? 20 : +$("f-mg").value) / 100)); LUCRO_MIN = $("f-luc").value === "" ? 300 : +$("f-luc").value;
   return (o) => {
     if (q && !q.split(/\s+/).every((p) => o._txt.includes(p))) return false;
     if (!tri.includes(o.tri) || !porte.includes(o.porte) || !mod.includes(o.mod) || !reg.includes(o.regiao) || !seg.includes(o.seg) || !plat.includes(o.plataforma)) return false;
@@ -369,7 +394,9 @@ function filtros() {
     if (vmin != null && (o.valor == null || o.valor < vmin)) return false;
     if (vmax != null && (o.valor == null || o.valor > vmax)) return false;
     if (me && !/Exclusiva/.test(o.me || "")) return false;
-    if (cot && !o.cot) return false;
+    if (cot && !conta(o).com) return false;
+    if (passa && !conta(o).passa) return false;
+    if (st) { const s = reg(o).status || ""; if (st === "-" ? s : s !== st) return false; }
     return true;
   };
 }
@@ -381,7 +408,7 @@ function placar(base) {
     <div class="num"><span>Abertas em SP</span><b>${L.length.toLocaleString("pt-BR")}</b><small>${L.filter((o) => o.mod === "Dispensa").length} dispensas · ${L.filter((o) => o.mod !== "Dispensa").length} pregões</small></div>
     <div class="num e"><span>Entra (com os filtros)</span><b>${e.length}</b><small>${brlCurto(soma(e))} em valor estimado</small></div>
     <div class="num c"><span>Conferir (com os filtros)</span><b>${c.length}</b><small>${brlCurto(soma(c))} em valor estimado</small></div>
-    <div class="num"><span>Do tamanho do GovBid, até 100 km</span><b>${perto.length}</b><small>entra, até R$ 100 mil · ${brlCurto(soma(perto))}</small></div>`;
+    <div class="num"><span>Do tamanho do GovBid, até 100 km</span><b>${perto.length}</b><small>entra, até R$ 100 mil · ${brlCurto(soma(perto))}</small></div>${cartaoCot(base)}`;
 }
 const ORDEM = {
   pts: (a, b) => b.pts - a.pts || a.enc.localeCompare(b.enc),
@@ -389,19 +416,26 @@ const ORDEM = {
   perto: (a, b) => (a.km ?? 9999) - (b.km ?? 9999) || a.enc.localeCompare(b.enc),
   maior: (a, b) => (b.valor ?? -1) - (a.valor ?? -1),
   menor: (a, b) => (a.valor ?? 9e15) - (b.valor ?? 9e15),
+  lucro: (a, b) => conta(b).luc - conta(a).luc || a.enc.localeCompare(b.enc),
 };
 function curto(t) { t = String(t || "Documento").replace(/^"|"$/g, "").replace(/\.(pdf|docx?|zip|rar)$/i, "").replace(/_+/g, " ").trim(); return t.length > 38 ? t.slice(0, 36) + "…" : (t || "Documento"); }
 function cap(s) { s = String(s || ""); const l = s.replace(/[^A-Za-zÀ-ú]/g, ""); if (l && l === l.toUpperCase()) s = s.toLowerCase().replace(/(^|[.!?]\s+)([a-zà-ú])/g, (m, p, c) => p + c.toUpperCase()); return s; }
 function linhaItem(o, i) {
-  const c = o.cot && o.cot.itens ? o.cot.itens[i.n] : null;
-  let extra = "";
-  if (o.cot) {
-    if (c && c.custo != null) {
-      const ce = c.custo + (c.frete || 0), pm = ce / (1 - MARGEM), mg = i.vu ? (i.vu - ce) / i.vu : null;
-      extra = `<td class="n">${din(ce)}</td><td class="n">${din(Math.ceil(pm * 100) / 100)}</td><td class="n ${mg != null && mg >= MARGEM ? "ok" : "ruim"}">${mg == null ? "—" : pct(mg)}</td><td>${esc(c.forn || "")}${c.obs ? " · " + esc(c.obs) : ""}</td>`;
-    } else extra = `<td class="n">—</td><td class="n">—</td><td class="n">—</td><td>${c && c.obs ? esc(c.obs) : "sem custo"}</td>`;
-  }
-  return `<tr class="${i.ms === "S" ? "s" : ""}"><td class="n">${esc(i.n)}</td><td>${esc(i.d)}${i.ms === "S" ? " <em>(serviço)</em>" : ""}${i.me ? " · <b style='color:var(--verde)'>ME/EPP</b>" : ""}</td><td class="n">${Number(i.q).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</td><td>${esc(i.u)}</td><td class="n">${din(i.vu)}</td><td class="n">${din(i.vt)}</td>${extra}</tr>`;
+  const base = `<td class="n">${esc(i.n)}</td><td>${esc(i.d)}${i.ms === "S" ? " <em>(serviço)</em>" : ""}${i.me ? " · <b style='color:var(--verde)'>ME/EPP</b>" : ""}</td><td class="n">${Number(i.q).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</td><td>${esc(i.u)}</td><td class="n">${din(i.vu)}</td><td class="n">${din(i.vt)}</td>`;
+  if (i.ms === "S" || !i.vu) return `<tr class="s">${base}<td colspan="6"></td></tr>`;
+  const c = custoItem(o, i.n), tem = c.custo != null && c.custo !== "";
+  const ce = tem ? +c.custo + (+c.frete || 0) : null, pm = tem ? Math.ceil(ce / (1 - MARGEM) * 100) / 100 : null;
+  const mg = tem ? (i.vu - ce) / i.vu : null, lu = tem ? (i.vu - ce) * (+i.q || 0) : null;
+  const v2 = (v) => v == null || v === "" || !+v ? "" : Number(v).toFixed(2).replace(".", ",");
+  const inp = (k, v, ph) => `<input class="ed" type="text" inputmode="${k === "url" ? "url" : "decimal"}" data-n="${esc(i.n)}" data-k="${k}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}, item ${esc(i.n)}">`;
+  const link = c.url && /^https:\/\//i.test(c.url) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.titulo || c.url)}">abrir ↗</a>` : "";
+  const origem = tem ? (c.manual ? `<small class="man">digitado${c.forn ? " · " + esc(c.forn) : ""}</small>` : `<small class="aut">varejo${c.forn ? " · " + esc(c.forn) : ""}</small>`) : `<small>${esc(c.obs || "sem custo")}</small>`;
+  const custo = DB ? inp("custo", v2(c.custo), "custo") : (tem ? din(c.custo) : "—");
+  const frete = DB ? inp("frete", v2(c.frete), "frete") : (+c.frete ? din(c.frete) : "—");
+  const url = DB ? inp("url", ((reg(o).itens || {})[i.n] || {}).url || "", "link do produto") : "";
+  const cls = mg == null ? "" : mg >= MARGEM ? "ok" : "ruim";
+  const susp = mg != null && mg > 0.5 && !c.manual ? `<small class="aut">⚠ margem alta: confira embalagem e unidade</small>` : "";
+  return `<tr>${base}<td class="n">${custo}</td><td class="n">${frete}</td><td>${url} ${link}${origem}</td><td class="n">${tem ? din(pm) : "—"}</td><td class="n ${cls}">${mg == null ? "—" : pct(mg)}${susp}</td><td class="n ${lu != null && lu < 0 ? "ruim" : ""}">${tem ? din(lu) : "—"}</td></tr>`;
 }
 function ficha(o) {
   const [ptxt, pcls] = prazoTxt(o);
@@ -411,7 +445,8 @@ function ficha(o) {
   if (o.julg) tags.push(`<span>${esc(o.julg)}</span>`);
   if (o.srp) tags.push(`<span>Registro de preços</span>`);
   if (o.n_itens) tags.push(`<span>${o.n_itens} ${o.n_itens === 1 ? "item" : "itens"}</span>`);
-  const cab = `<th>Item</th><th>Descrição</th><th>Qtd.</th><th>Unid.</th><th>Teto unit.</th><th>Teto total</th>` + (o.cot ? `<th>Custo entregue</th><th>Lance mínimo</th><th>Margem no teto</th><th>Fornecedor</th>` : "");
+  if (reg(o).status) tags.unshift(`<span class="st">${esc(reg(o).status)}</span>`);
+  const cab = `<th>Item</th><th>Descrição</th><th>Qtd.</th><th>Unid.</th><th>Teto unit.</th><th>Teto total</th><th>Custo unit.</th><th>Frete unit.</th><th>Produto</th><th>Lance mín.</th><th>Margem no teto</th><th>Lucro no teto</th>`;
   const itens = o.itens.length ? `<div class="tab-itens"><table><thead><tr>${cab}</tr></thead><tbody>${o.itens.map((i) => linhaItem(o, i)).join("")}</tbody></table>${o.n_itens > o.itens.length ? `<p class="nota-tr">Mostrando ${o.itens.length} de ${o.n_itens} itens: o resto está no PNCP.</p>` : ""}</div>` : "";
   const docs = o.docs, edital = docs.filter((x) => x.tipo === "Edital"), tr = docs.filter((x) => x.tipo === "TR"), anexos = docs.filter((x) => x.tipo === "Anexo");
   const bt = (x, cls, rot) => `<a class="bt ${cls}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.titulo)}"><i>${rot}</i>${esc(curto(x.titulo))}</a>`;
@@ -419,21 +454,20 @@ function ficha(o) {
   const extra = edital.slice(2).concat(tr.slice(1), anexos);
   if (!principais.length && extra.length) principais.push(bt(extra.shift(), "", "DOC"));
   const notaDocs = o.tri === "fora" && !docs.length ? "" : !docs.length ? "Edital e anexos na página do PNCP." : "";
-  const resumo = [itens ? (o.cot ? "Itens, preço máximo e cotação" : "Itens e preço máximo") : "", extra.length ? extra.length + (extra.length === 1 ? " documento a mais" : " documentos a mais") : ""].filter(Boolean).join(" · ");
-  const mais = resumo ? `<details class="mais"${o.cot ? " open" : ""}><summary>${resumo}</summary>${itens}${extra.length ? `<div class="outros">${extra.map((x) => bt(x, "", x.tipo === "TR" ? "TR" : x.tipo === "Edital" ? "EDITAL" : "ANEXO")).join("")}</div>` : ""}</details>` : "";
+  const resumo = [itens ? "Itens, preço máximo, custo e margem" : "", extra.length ? extra.length + (extra.length === 1 ? " documento a mais" : " documentos a mais") : ""].filter(Boolean).join(" · ");
+  const mais = resumo ? `<details class="mais"${aberto(o) ? " open" : ""}><summary>${resumo}</summary>${itens}${extra.length ? `<div class="outros">${extra.map((x) => bt(x, "", x.tipo === "TR" ? "TR" : x.tipo === "Edital" ? "EDITAL" : "ANEXO")).join("")}</div>` : ""}</details>` : "";
   const triTxt = { entra: "Entra", conferir: "Conferir", fora: "Fora" }[o.tri];
-  const cotTxt = o.cot ? `<p class="tri entra"><b>Cotada</b><span>${esc(o.cot.resumo || "")}</span></p>` : "";
-  return `<article class="ficha t-${o.tri}${o.cot ? " cot" : ""}">
+  return `<article class="ficha t-${o.tri}${conta(o).com ? " cot" : ""}" data-id="${esc(o.id)}">
     <div>
       <div class="onde">${esc(o.mun)}/SP <small>· ${o.km == null ? "distância não calculada" : o.km === 0 ? "em Campo Limpo" : "≈ " + o.km + " km de Campo Limpo"} · ${esc(o.regiao)}</small></div>
       <div class="orgao">${esc(cap(o.orgao))} · ${esc(o.edital)}</div>
       <p class="objeto">${esc(cap(o.objeto))}</p>
       <p class="tri ${o.tri}"><b>${triTxt}</b>${o.motivo ? `<span>${esc(o.motivo)}</span>` : `<span>revenda de material; falta ler o aviso e cotar</span>`}</p>
-      ${cotTxt}
       <div class="etq">${tags.join("")}</div>
     </div>
     <div class="lado-ficha"><div class="valor">${brl(o.valor)}<small>valor estimado</small></div><div class="prazo ${pcls}">${ptxt}</div><div class="quando">${fmtQuando(o)}</div></div>
     <div class="docs"><a class="bt pncp" href="${esc(o.pncp)}" target="_blank" rel="noopener"><i>PNCP</i>Página da licitação</a>${principais.join("")}${notaDocs ? `<span class="nota-tr">${notaDocs}</span>` : ""}</div>
+    ${o.tri !== "fora" || ED[chave(o.id)] ? gestao(o) : ""}
     ${mais}
   </article>`;
 }
@@ -444,7 +478,7 @@ function aplicar(manterQtd) {
   const lista = (cidadeSel != null ? base.filter((o) => o.map === cidadeSel) : base).sort(ORDEM[$("f-ordem").value] || ORDEM.pts);
   const km = +$("f-km").value; $("f-km-v").textContent = km >= 700 ? "todo o estado" : "até " + km + " km";
   $("conta").innerHTML = `${lista.length.toLocaleString("pt-BR")} ${lista.length === 1 ? "licitação" : "licitações"} <small>${lista.filter((o) => o.tri === "entra").length} entram · ${brlCurto(lista.reduce((s, o) => s + (o.valor || 0), 0))}</small>`;
-  $("cidade-sel").hidden = cidadeSel == null; if (cidadeSel != null) $("cidade-nome").textContent = MAPA.m[cidadeSel][0] + "/SP";
+  ultimaLista = lista; $("cidade-sel").hidden = cidadeSel == null; if (cidadeSel != null) $("cidade-nome").textContent = MAPA.m[cidadeSel][0] + "/SP";
   $("lista").innerHTML = lista.length ? lista.slice(0, mostrar).map(ficha).join("") + (lista.length > mostrar ? `<button type="button" class="mais-btn" id="ver-mais">Mostrar mais ${Math.min(60, lista.length - mostrar)} de ${lista.length - mostrar}</button>` : "") : `<div class="vazio">Nenhuma licitação com esses filtros.</div>`;
   desenharMapa(base); salvar();
 }
@@ -506,7 +540,7 @@ function montarOferta() {
 }
 function aba(id) { ["lic", "of", "reg"].forEach((k) => { $("a-" + k).setAttribute("aria-selected", k === id); $("p-" + k).hidden = k !== id; }); }
 
-const IDS = ["f-busca", "f-km", "f-vmin", "f-vmax", "f-me", "f-cot", "f-ordem"];
+const IDS = ["f-busca", "f-km", "f-vmin", "f-vmax", "f-me", "f-cot", "f-passa", "f-st", "f-mg", "f-luc", "f-ordem"];
 function salvar() { try { localStorage.setItem("radar-sp-filtros", JSON.stringify(Object.fromEntries(IDS.map((id) => [id, $(id).type === "checkbox" ? $(id).checked : $(id).value])))); } catch (e) {} }
 function restaurar() { try { const s = JSON.parse(localStorage.getItem("radar-sp-filtros") || "{}"); IDS.forEach((id) => { if (id in s) { if ($(id).type === "checkbox") $(id).checked = s[id]; else $(id).value = s[id]; } }); } catch (e) {} }
 
@@ -520,10 +554,126 @@ $("v-mapa").addEventListener("click", () => trocarVista("mapa"));
 $("cidade-x").addEventListener("click", () => { cidadeSel = null; aplicar(); });
 ["lic", "of", "reg"].forEach((k) => $("a-" + k).addEventListener("click", () => aba(k)));
 $("limpar").addEventListener("click", () => {
-  ["f-busca", "f-vmin", "f-vmax"].forEach((id) => { $(id).value = ""; }); $("f-km").value = 700; $("f-me").checked = false; $("f-cot").checked = false;
+  ["f-busca", "f-vmin", "f-vmax"].forEach((id) => { $(id).value = ""; }); $("f-km").value = 700; $("f-me").checked = false; $("f-cot").checked = false; $("f-passa").checked = false; $("f-st").value = ""; $("f-mg").value = 20; $("f-luc").value = 300;
   document.querySelectorAll(".chips input").forEach((i) => { i.checked = true; }); document.querySelectorAll("#f-tri input[value='fora']").forEach((i) => { i.checked = false; });
   cidadeSel = null; aplicar();
 });
+/* custos, margens e links: referência automática do varejo (o.cot) + o que se digita aqui (db compartilhado, doc "cot/<licitação>") */
+function chave(id) { return String(id).replace(/[^A-Za-z0-9_-]/g, "_"); }
+function reg(o) { return ED[chave(o.id)] || {}; }
+function numBR(s) { s = String(s ?? "").replace(/[R$\s]/g, ""); if (!s) return null; if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const v = Math.round(parseFloat(s) * 100) / 100; return isFinite(v) && v >= 0 ? v : NaN; }
+function custoItem(o, n) {
+  const a = o.cot && o.cot.itens ? o.cot.itens[n] : null, e = (reg(o).itens || {})[n];
+  const r = Object.assign({}, a || {});
+  if (e) { if (e.custo != null && e.custo !== "") { r.custo = e.custo; r.manual = true; r.forn = e.forn || ""; r.titulo = ""; } if (e.frete != null && e.frete !== "") r.frete = e.frete; if (e.url) { r.url = e.url; r.forn = e.forn || r.forn; } }
+  return r;
+}
+function conta(o) {
+  let rec = 0, luc = 0, lucMin = 0, com = 0, mat = 0, acima = 0;
+  for (const i of o.itens) {
+    if (i.ms === "S" || !i.vu) continue; mat++;
+    const c = custoItem(o, i.n); if (c.custo == null || c.custo === "") continue; com++;
+    const ce = +c.custo + (+c.frete || 0), q = +i.q || 0;
+    if (ce >= i.vu) { acima++; continue; }
+    rec += i.vu * q; luc += (i.vu - ce) * q; lucMin += (Math.min(ce / (1 - MARGEM), i.vu) - ce) * q;
+  }
+  const mg = rec ? luc / rec : 0;
+  return { com, mat, acima, rec, luc, lucMin, mg, passa: com > 0 && luc >= LUCRO_MIN && mg >= MARGEM };
+}
+function aberto(o) { return ABERTO.has(o.id) ? ABERTO.get(o.id) : !!(o.cot || ED[chave(o.id)]); }
+const STATUS = ["Triagem", "Cotando", "Proposta enviada", "Ganhou", "Perdeu", "Desistiu"];
+function gestao(o) {
+  const r = reg(o), k = conta(o);
+  const fin = k.com
+    ? `<span class="${k.passa ? "passa" : "naopassa"}">${k.passa ? "✓ passa na regra" : "✗ não passa na regra"}</span><span>${k.com} de ${k.mat} itens com custo${k.acima ? ` · ${k.acima} acima do teto (fora da conta)` : ""}</span><span>Lucro no teto <b>${din(k.luc)}</b> · margem <b>${pct(k.mg)}</b></span><span>no lance mínimo <b>${din(k.lucMin)}</b></span>${k.mg > 0.5 ? `<span class="naopassa">⚠ margem acima de 50%: quase sempre é embalagem ou unidade diferente; confira antes de contar</span>` : ""}`
+    : `<span>Sem custo ainda: digite o custo nos itens ou espere a cotação automática.</span>`;
+  const quem = r.em ? `<small>salvo em ${new Date(r.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${r.por ? " por " + esc(r.por) : ""}</small>` : "";
+  const st = DB
+    ? `<select data-g="status" aria-label="Status da licitação">${["", ...STATUS].map((s) => `<option value="${esc(s)}"${(r.status || "") === s ? " selected" : ""}>${s || "Sem status"}</option>`).join("")}</select><input type="text" data-g="nota" maxlength="500" placeholder="Anotação: prazo de entrega, amostra, atestado, fornecedor…" value="${esc(r.nota || "")}" aria-label="Anotação">${quem}`
+    : (r.status ? `<b>${esc(r.status)}</b>` : "") + (r.nota ? ` <span>${esc(r.nota)}</span>` : "") + quem;
+  return `<div class="gestao"><div class="fin">${fin}</div>${st ? `<div class="st">${st}</div>` : ""}</div>`;
+}
+function cartaoCot(base) {
+  let n = 0, p = 0, luc = 0; base.forEach((o) => { const k = conta(o); if (k.com) { n++; if (k.passa) { p++; luc += k.luc; } } });
+  return `<div class="num e"><span>Passam na regra (com custo)</span><b>${p}</b><small>${n} com custo · ${din(luc)} de lucro no teto</small></div>`;
+}
+function lerDocs(s) {
+  const arr = Array.isArray(s) ? s : (s && (s.docs || s.items || s.rows)) || [];
+  return arr.map((d) => [String(d.id ?? d.key ?? (d.ref && d.ref.id) ?? "").split("/").pop(), typeof d.data === "function" ? d.data() : (d.data !== undefined ? d.data : d)]).filter((x) => x[0] && x[1]);
+}
+const focoNaLista = () => { const a = document.activeElement; return !!(a && a.closest && a.closest(".lista") && /^(INPUT|SELECT)$/.test(a.tagName)); };
+function aoMudarDb() { if (focoNaLista()) { pendente = true; return; } aplicar(true); }
+async function ligarDb() {
+  const st = $("db-st"), c = window.claude;
+  if (!c || typeof c.use !== "function") { await custosEstaticos(st); return; }
+  st.textContent = "Ligando o banco de custos…";
+  const t = setTimeout(() => { if (!DB) st.textContent = "Banco de custos sem resposta: só a referência de varejo"; }, 10000);
+  try { DB = await c.use("db"); } catch (e) { DB = null; }
+  if (!DB) { clearTimeout(t); st.textContent = "Somente leitura: entre na conta para salvar custos"; return; }
+  try { const u = await c.use("user"); if (u) { const n = typeof u.name === "function" ? await u.name() : u.name; EU = typeof n === "string" ? n : ""; } } catch (e) {}
+  try {
+    DB.collection("cot").onSnapshot((s) => { clearTimeout(t); ED = {}; lerDocs(s).forEach(([k, v]) => { ED[k] = v; }); st.textContent = "Custos salvos no painel: " + Object.keys(ED).length + (Object.keys(ED).length === 1 ? " licitação" : " licitações"); aoMudarDb(); },
+      (e) => { clearTimeout(t); st.textContent = "Erro no banco de custos: " + ((e && e.message) || e); });
+  } catch (e) { clearTimeout(t); st.textContent = "Erro no banco de custos"; }
+  aplicar(true);
+}
+async function custosEstaticos(st) {
+  /* fora do claude.ai (site no GitHub Pages): cópia só de leitura do banco, gravada pela rodada diária */
+  try {
+    const r = await fetch("custos.json", { cache: "no-cache" }); if (!r.ok) throw new Error(r.status);
+    ED = {}; lerDocs(await r.json()).forEach(([k, v]) => { ED[chave(v.id || k)] = v; });
+    st.textContent = "Custos e anotações do painel (cópia só de leitura): " + Object.keys(ED).length + " licitações";
+    aplicar(true);
+  } catch (e) { st.textContent = "Custos digitados: indisponível aqui (só a referência de varejo)"; }
+}
+let fila = Promise.resolve();
+function gravar(o) {
+  const k = chave(o.id), v = ED[k]; v.id = o.id; v.em = new Date().toISOString(); if (EU) v.por = EU;
+  const copia = JSON.parse(JSON.stringify(v));
+  fila = fila.then(() => DB.doc("cot/" + k).set(copia)).then(() => { $("db-st").textContent = "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }).catch((e) => { $("db-st").textContent = "Não salvou: " + ((e && e.message) || e); });
+}
+function trocar(art, o) { const d = art.querySelector("details.mais"); if (d) ABERTO.set(o.id, d.open); art.outerHTML = ficha(o); placar(L.filter(filtros())); }
+function redesenharFicha(art, o) { setTimeout(() => { if (!art.isConnected) return; if (art.contains(document.activeElement)) { art.dataset.suja = "1"; return; } trocar(art, o); }, 0); }
+document.addEventListener("change", (ev) => {
+  const el = ev.target, art = el.closest && el.closest("article.ficha"); if (!art || !DB) return;
+  const o = POR_ID.get(art.dataset.id); if (!o) return;
+  const k = chave(o.id), r = ED[k] = ED[k] || {};
+  if (el.classList.contains("ed")) {
+    const n = el.dataset.n, campo = el.dataset.k; r.itens = r.itens || {}; const it = r.itens[n] = r.itens[n] || {};
+    let v = el.value.trim();
+    if (campo === "custo" || campo === "frete") { v = numBR(v); if (Number.isNaN(v)) { el.setCustomValidity("Digite um valor, ex.: 12,50"); el.reportValidity(); return; } }
+    else if (campo === "url" && v && !/^https:\/\//i.test(v)) { el.setCustomValidity("Cole um link que comece com https://"); el.reportValidity(); return; }
+    el.setCustomValidity(""); it[campo] = v === "" ? null : v;
+    if (campo === "url") { try { it.forn = v ? new URL(v).hostname.replace(/^www\./, "") : null; } catch (e) {} }
+  } else if (el.dataset.g === "status") r.status = el.value;
+  else if (el.dataset.g === "nota") r.nota = el.value.trim().slice(0, 500);
+  else return;
+  gravar(o); redesenharFicha(art, o);
+});
+document.addEventListener("focusout", () => { setTimeout(() => {
+  if (pendente && !focoNaLista()) { pendente = false; aplicar(true); return; }
+  document.querySelectorAll("article.ficha[data-suja]").forEach((art) => { if (!art.contains(document.activeElement)) { const o = POR_ID.get(art.dataset.id); if (o) trocar(art, o); } });
+}, 0); });
+document.addEventListener("toggle", (ev) => { const d = ev.target; if (d.matches && d.matches("details.mais")) { const art = d.closest("article.ficha"); if (art) ABERTO.set(art.dataset.id, d.open); } }, true);
+function baixarCsv() {
+  const n2 = (v) => v == null || v === "" ? "" : Number(v).toFixed(2).replace(".", ",");
+  const linhas = [["licitacao", "municipio", "orgao", "edital", "encerra", "status", "item", "descricao", "qtd", "unid", "teto_unit", "custo_unit", "frete_unit", "lance_minimo", "margem_teto_pct", "lucro_teto", "origem", "fornecedor", "link"]];
+  ultimaLista.forEach((o) => o.itens.forEach((i) => {
+    if (i.ms === "S" || !i.vu) return; const c = custoItem(o, i.n); if (c.custo == null || c.custo === "") return;
+    const ce = +c.custo + (+c.frete || 0);
+    linhas.push([o.id, o.mun, o.orgao, o.edital, o.enc, reg(o).status || "", i.n, i.d, i.q, i.u, n2(i.vu), n2(c.custo), n2(c.frete || 0), n2(Math.ceil(ce / (1 - MARGEM) * 100) / 100), n2((i.vu - ce) / i.vu * 100), n2((i.vu - ce) * (+i.q || 0)), c.manual ? "digitado" : "varejo", c.forn || "", c.url || ""]);
+  }));
+  if (linhas.length === 1) { $("db-st").textContent = "Nenhum item com custo nos filtros atuais"; return; }
+  const txt = "﻿" + linhas.map((l) => l.map((v) => { v = String(v ?? ""); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(";")).join("\n");
+  if (!DL) return;
+  DL.save({ filename: "radar_sp_custos.csv", data: txt }).then(() => { $("db-st").textContent = "CSV salvo: " + (linhas.length - 1) + " itens"; }).catch((e) => { $("db-st").textContent = "CSV não salvo: " + ((e && e.message) || e); });
+}
+let DL = null;
+$("csv").hidden = true;
+(async () => { try { const c = window.claude; DL = c && typeof c.use === "function" ? await c.use("downloads") : null; } catch (e) { DL = null; } $("csv").hidden = !DL; })();
+$("csv").addEventListener("click", baixarCsv);
 if (matchMedia("(max-width: 860px)").matches) $("painel").open = false;
 carregar();
 </script>
+
+</body></html>
