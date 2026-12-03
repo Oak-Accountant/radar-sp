@@ -467,7 +467,7 @@ function ficha(o) {
     </div>
     <div class="lado-ficha"><div class="valor">${brl(o.valor)}<small>valor estimado</small></div><div class="prazo ${pcls}">${ptxt}</div><div class="quando">${fmtQuando(o)}</div></div>
     <div class="docs"><a class="bt pncp" href="${esc(o.pncp)}" target="_blank" rel="noopener"><i>PNCP</i>Página da licitação</a>${principais.join("")}${notaDocs ? `<span class="nota-tr">${notaDocs}</span>` : ""}</div>
-    ${o.tri !== "fora" || ED[chave(o.id)] ? gestao(o) : ""}
+    ${(DB || o.cot || ED[chave(o.id)]) && (o.tri !== "fora" || ED[chave(o.id)]) ? gestao(o) : ""}
     ${mais}
   </article>`;
 }
@@ -624,7 +624,7 @@ async function custosEstaticos(st) {
     ED = {}; lerDocs(await r.json()).forEach(([k, v]) => { ED[chave(v.id || k)] = v; });
     st.textContent = "Custos e anotações do painel (cópia só de leitura): " + Object.keys(ED).length + " licitações";
     aplicar(true);
-  } catch (e) { st.textContent = "Custos digitados: indisponível aqui (só a referência de varejo)"; }
+  } catch (e) { st.textContent = ""; }
 }
 let fila = Promise.resolve();
 function gravar(o) {
